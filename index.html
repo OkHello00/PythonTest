@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Python Test 20</title>
+<style>
+body {font-family: Arial; background:#f2f2f2; padding:20px;}
+.container {background:white; max-width:700px; margin:auto; padding:20px; border-radius:10px;}
+button {padding:10px; margin-top:10px; width:100%; font-size:16px;}
+.question {margin-bottom:20px;}
+#certCanvas {display:none;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Тест по Python (20 вопросов)</h2>
+
+<div id="quiz"></div>
+
+<button onclick="nextQuestion()">Следующий вопрос</button>
+<button onclick="checkAnswer()">Ответить</button>
+
+<h3 id="result"></h3>
+
+<button onclick="downloadCert()">Скачать сертификат</button>
+</div>
+
+<canvas id="certCanvas" width="800" height="500"></canvas>
+
+<script>
+const questions = [
+["Какой тип данных для целых чисел?", ["str","int","float","bool"], 1],
+["Как вывести текст?", ["echo()","print()","write()","show()"], 1],
+["Цикл в Python?", ["repeat","for","loop","cycle"], 1],
+["Как создать переменную?", ["x == 5","var x=5","x = 5","int x=5"], 2],
+["Какой язык Python?", ["база данных","язык программирования","браузер","ОС"], 1],
+["Функция ввода?", ["input()","scan()","get()","read()"], 0],
+["Какой оператор сравнения?", ["=","==","<>",":"], 1],
+["Что такое список?", ["list","array only C","object","function"], 0],
+["Какой цикл с условием?", ["for","while","do","loop"], 1],
+["Какой тип строки?", ["int","str","char","text"], 1],
+["Как начать функцию?", ["def","function","fun","define"], 0],
+["Какой оператор И?", ["and","or","not","xor"], 0],
+["Какой индекс первого элемента?", ["1","0","-1","2"], 1],
+["Какой метод добавления в список?", ["add","push","append","insert"], 2],
+["Что делает len()?", ["умножает","длина","делит","сумма"], 1],
+["Какой тип True/False?", ["int","bool","str","float"], 1],
+["Как удалить элемент?", ["delete","remove","pop","all"], 1],
+["Какой символ комментария?", ["//","#","--","**"], 1],
+["Какой модуль случайных чисел?", ["math","random","os","sys"], 1],
+["Что делает print()?", ["ввод","вывод","сохранение","удаление"], 1]
+];
+
+let current = 0;
+let score = 0;
+
+function speak(text){
+    let msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "ru-RU";
+    speechSynthesis.speak(msg);
+}
+
+function showQuestion(){
+    let q = questions[current];
+    let html = `<div class="question"><h3>${current+1}. ${q[0]}</h3>`;
+    q[1].forEach((opt,i)=>{
+        html += `<label><input type="radio" name="q" value="${i}"> ${opt}</label><br>`;
+    });
+    html += `</div>`;
+    document.getElementById("quiz").innerHTML = html;
+
+    speak(q[0]);
+}
+
+function checkAnswer(){
+    let q = questions[current];
+    let selected = document.querySelector('input[name="q"]:checked');
+
+    if(!selected){
+        speak("Выберите ответ");
+        return;
+    }
+
+    if(parseInt(selected.value) === q[2]){
+        score++;
+        speak("Правильно");
+    } else {
+        speak("Неправильно");
+    }
+
+    document.getElementById("result").innerText =
+        "Баллы: " + score + " / " + questions.length;
+}
+
+function nextQuestion(){
+    if(current < questions.length - 1){
+        current++;
+        showQuestion();
+    } else {
+        speak("Тест завершён");
+        document.getElementById("result").innerText =
+            "Тест завершён. Ваш результат: " + score;
+    }
+}
+
+function downloadCert(){
+    let name = prompt("Введите имя для сертификата:");
+    let canvas = document.getElementById("certCanvas");
+    let ctx = canvas.getContext("2d");
+
+    canvas.style.display = "block";
+
+    ctx.fillStyle = "white";
+    ctx.fillRect(0,0,800,500);
+
+    ctx.fillStyle = "black";
+    ctx.font = "30px Arial";
+    ctx.fillText("СЕРТИФИКАТ", 300, 100);
+
+    ctx.font = "20px Arial";
+    ctx.fillText("Выдано: " + name, 250, 200);
+    ctx.fillText("Тест по Python", 270, 250);
+    ctx.fillText("Результат: " + score + " / " + questions.length, 250, 300);
+
+    let link = document.createElement("a");
+    link.download = "certificate.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
